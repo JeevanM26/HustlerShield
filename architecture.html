@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HustlerShield — Master Architecture | Team Codengers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0A1628;
+            --blue: #0077B6;
+            --teal: #0A9396;
+            --dark-blue: #005F73;
+            --accent: #DAA520;
+            --red: #DC2626;
+            --green: #059669;
+            --purple: #7C3AED;
+            --orange: #EA580C;
+            --light: #F8FAFC;
+            --gray: #64748B;
+            --border: #E2E8F0;
+        }
+
+        @page { size: A4; margin: 12mm 14mm; }
+
+        @media print {
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .page-break { page-break-before: always; }
+            .no-break { page-break-inside: avoid; }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            font-size: 9.5px;
+            line-height: 1.45;
+            color: #1E293B;
+            background: #fff;
+            max-width: 210mm;
+            margin: 0 auto;
+        }
+
+        /* ===== COVER ===== */
+        .cover {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, var(--navy) 0%, #0D2137 30%, #061224 60%, var(--dark-blue) 100%);
+            color: white;
+            padding: 40px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cover::before {
+            content: '';
+            position: absolute;
+            top: -40%;
+            right: -25%;
+            width: 550px;
+            height: 550px;
+            background: radial-gradient(circle, rgba(0,119,182,0.12) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .cover::after {
+            content: '';
+            position: absolute;
+            bottom: -25%;
+            left: -15%;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(10,147,150,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .cover-badge {
+            background: rgba(218,165,32,0.15);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 5px 18px;
+            border-radius: 16px;
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-bottom: 28px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cover-shield { font-size: 58px; margin-bottom: 16px; position: relative; z-index: 1; }
+
+        .cover h1 {
+            font-size: 40px;
+            font-weight: 900;
+            letter-spacing: -1.5px;
+            margin-bottom: 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cover h1 span { color: var(--accent); }
+
+        .cover .cover-sub {
+            font-size: 18px;
+            font-weight: 300;
+            color: #94A3B8;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cover-layers {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            width: 100%;
+            max-width: 520px;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 28px;
+        }
+
+        .cover-layer-item {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            border-radius: 4px;
+            overflow: hidden;
+            font-size: 8px;
+        }
+
+        .cover-layer-num {
+            min-width: 28px;
+            padding: 4px 0;
+            text-align: center;
+            font-weight: 800;
+            color: white;
+            font-size: 8px;
+        }
+
+        .cover-layer-name {
+            flex: 1;
+            padding: 4px 10px;
+            color: white;
+            font-weight: 600;
+            font-size: 8.5px;
+            text-align: left;
+        }
+
+        .cover-meta {
+            display: flex;
+            gap: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cover-meta-item { text-align: center; }
+        .cover-meta-item .label { font-size: 8px; text-transform: uppercase; letter-spacing: 1.5px; color: #64748B; margin-bottom: 3px; }
+        .cover-meta-item .value { font-size: 12px; font-weight: 600; color: #E2E8F0; }
+
+        /* ===== PAGE HEADER ===== */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border-bottom: 2px solid var(--navy);
+            margin-bottom: 12px;
+        }
+
+        .page-header .brand { font-weight: 800; font-size: 11px; color: var(--navy); }
+
+        .page-header .layer-tag {
+            font-size: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 3px 10px;
+            border-radius: 4px;
+            color: white;
+        }
+
+        /* ===== LAYER BANNER ===== */
+        .layer-banner {
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .layer-banner h2 {
+            font-size: 15px;
+            font-weight: 800;
+            border: none;
+            margin: 0;
+            padding: 0;
+            color: white;
+            display: inline;
+        }
+
+        .layer-banner .layer-num {
+            font-size: 24px;
+            font-weight: 900;
+            opacity: 0.3;
+        }
+
+        /* ===== SECTION STYLES ===== */
+        h2 {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--navy);
+            margin: 14px 0 8px 0;
+            padding-bottom: 4px;
+            border-bottom: 2.5px solid var(--blue);
+            display: inline-block;
+        }
+
+        h3 {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--dark-blue);
+            margin: 10px 0 6px 0;
+        }
+
+        h4 {
+            font-size: 10px;
+            font-weight: 600;
+            color: #334155;
+            margin: 8px 0 4px 0;
+        }
+
+        p { margin-bottom: 6px; font-size: 9.5px; }
+
+        /* ===== FEATURE BLOCKS ===== */
+        .feature-block {
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .feature-block-header {
+            padding: 6px 10px;
+            font-weight: 700;
+            font-size: 9.5px;
+            color: white;
+        }
+
+        .feature-block-body {
+            padding: 8px 10px;
+        }
+
+        .feature-block-body ul {
+            padding-left: 14px;
+            margin: 0;
+        }
+
+        .feature-block-body li {
+            font-size: 9px;
+            margin-bottom: 2px;
+            line-height: 1.4;
+        }
+
+        /* ===== TWO/THREE COL ===== */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+        /* ===== DATA STREAM BOXES ===== */
+        .stream-box {
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .stream-box-header {
+            padding: 5px 8px;
+            font-weight: 700;
+            font-size: 9px;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stream-box-body {
+            padding: 6px 8px;
+            font-size: 8.5px;
+        }
+
+        .stream-box-body div { margin-bottom: 2px; }
+
+        /* ===== MODEL CARDS ===== */
+        .model-card {
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            background: white;
+            margin-bottom: 8px;
+        }
+
+        .model-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .model-card-title {
+            font-weight: 800;
+            font-size: 11px;
+            color: var(--navy);
+        }
+
+        .model-weight {
+            background: var(--navy);
+            color: var(--accent);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 9px;
+            font-weight: 700;
+        }
+
+        .model-card p {
+            font-size: 9px;
+            color: #475569;
+            margin-bottom: 3px;
+        }
+
+        .model-card ul {
+            padding-left: 14px;
+            margin: 3px 0;
+        }
+
+        .model-card li {
+            font-size: 8.5px;
+            margin-bottom: 1px;
+            color: #475569;
+        }
+
+        /* ===== FORMULA BOX ===== */
+        .formula-box {
+            background: var(--navy);
+            color: white;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px;
+            line-height: 1.6;
+        }
+
+        .formula-box .formula-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ===== INNOVATION BOX ===== */
+        .innovation {
+            background: linear-gradient(135deg, #EDE9FE, #DBEAFE);
+            border-left: 4px solid #7C3AED;
+            border-radius: 0 8px 8px 0;
+            padding: 8px 12px;
+            margin: 8px 0;
+        }
+
+        .innovation .inn-title { font-weight: 700; font-size: 10px; color: #5B21B6; margin-bottom: 3px; }
+        .innovation p { font-size: 9px; color: #4C1D95; margin-bottom: 2px; }
+
+        /* ===== WARNING BOX ===== */
+        .warning-box {
+            background: #FEF2F2;
+            border-left: 4px solid var(--red);
+            border-radius: 0 8px 8px 0;
+            padding: 8px 12px;
+            margin: 8px 0;
+        }
+
+        .warning-box .warn-title { font-weight: 700; font-size: 9px; color: var(--red); margin-bottom: 2px; }
+        .warning-box p { font-size: 9px; color: #7F1D1D; margin-bottom: 2px; }
+
+        /* ===== INFO BOX ===== */
+        .info-box {
+            background: #F0F9FF;
+            border-left: 4px solid var(--blue);
+            border-radius: 0 8px 8px 0;
+            padding: 8px 12px;
+            margin: 8px 0;
+        }
+
+        .info-box .info-title { font-weight: 700; font-size: 9px; color: var(--dark-blue); margin-bottom: 2px; }
+        .info-box p { font-size: 9px; color: #0369A1; margin-bottom: 2px; }
+
+        /* ===== TABLES ===== */
+        table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9px; }
+        thead th { background: var(--navy); color: white; padding: 5px 8px; text-align: left; font-weight: 600; font-size: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        tbody td { padding: 5px 8px; border-bottom: 1px solid var(--border); }
+        tbody tr:nth-child(even) { background: #F8FAFC; }
+
+        .tag { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 7.5px; font-weight: 600; }
+        .tag-green { background: #DCFCE7; color: #166534; }
+        .tag-red { background: #FEE2E2; color: #991B1B; }
+        .tag-blue { background: #DBEAFE; color: #1E40AF; }
+        .tag-amber { background: #FEF3C7; color: #92400E; }
+        .tag-purple { background: #EDE9FE; color: #5B21B6; }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 8px;
+            background: #F1F5F9;
+            padding: 1px 4px;
+            border-radius: 3px;
+        }
+
+        ul, ol { padding-left: 14px; margin: 4px 0; }
+        li { margin-bottom: 2px; font-size: 9px; }
+
+        /* ===== RING PATTERN TABLE ===== */
+        .ring-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--navy);
+            color: var(--accent);
+            font-size: 8px;
+            font-weight: 800;
+        }
+
+        /* ===== ARCH FLOW ===== */
+        .arch-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin: 8px 0;
+        }
+
+        .arch-layer {
+            display: flex;
+            align-items: stretch;
+            gap: 0;
+            border-radius: 5px;
+            overflow: hidden;
+            font-size: 8px;
+        }
+
+        .arch-layer-num-mini {
+            min-width: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: white;
+            font-size: 8px;
+        }
+
+        .arch-layer-content-mini {
+            flex: 1;
+            padding: 4px 8px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .arch-layer-title-mini { font-weight: 700; font-size: 8.5px; }
+        .arch-layer-tech-mini { font-size: 7.5px; opacity: 0.8; font-family: 'JetBrains Mono', monospace; }
+
+        /* ===== DASHBOARD MOCKUP ===== */
+        .dash-mock {
+            border: 2px solid var(--navy);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 8px 0;
+            font-size: 8px;
+        }
+
+        .dash-mock-header {
+            background: var(--navy);
+            color: white;
+            padding: 4px 8px;
+            font-weight: 600;
+            font-size: 8px;
+        }
+
+        .dash-mock-body {
+            padding: 8px;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 6px;
+        }
+
+        .dash-panel {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 8px;
+        }
+
+        .dash-panel-title {
+            font-weight: 700;
+            font-size: 8px;
+            color: var(--navy);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            padding-bottom: 3px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .risk-bar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 2px;
+            font-size: 7.5px;
+        }
+
+        .risk-bar-label { width: 55px; font-weight: 500; }
+        .risk-bar-value { width: 25px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+        .risk-bar-track { flex: 1; height: 6px; background: #F1F5F9; border-radius: 3px; overflow: hidden; }
+        .risk-bar-fill { height: 100%; border-radius: 3px; }
+
+        .shap-bar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 2px;
+            font-size: 7px;
+        }
+
+        .shap-feature { width: 90px; font-family: 'JetBrains Mono', monospace; text-align: right; }
+        .shap-value { width: 28px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+        .shap-track { flex: 1; height: 5px; background: #F1F5F9; border-radius: 2px; overflow: hidden; }
+        .shap-fill { height: 100%; border-radius: 2px; }
+
+        .senior-alert {
+            background: #FEF3C7;
+            border: 1px solid #F59E0B;
+            border-radius: 4px;
+            padding: 4px 6px;
+            font-size: 7.5px;
+            color: #92400E;
+            font-weight: 500;
+            grid-column: 1 / -1;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 4px;
+            grid-column: 1 / -1;
+            padding-top: 4px;
+        }
+
+        .action-btn {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 7px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: white;
+        }
+
+        /* ===== TRUST TABLE ===== */
+        .trust-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin: 6px 0;
+        }
+
+        .trust-card {
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 8px;
+        }
+
+        .trust-card h4 {
+            font-size: 9px;
+            margin: 0 0 4px 0;
+        }
+
+        .trust-card ul { padding-left: 12px; margin: 0; }
+        .trust-card li { font-size: 8.5px; margin-bottom: 1px; }
+
+        /* ===== INTERDICTION TABLE ===== */
+        .interdiction-row {
+            display: flex;
+            align-items: stretch;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .interdiction-score {
+            min-width: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+        }
+
+        .interdiction-action {
+            min-width: 100px;
+            display: flex;
+            align-items: center;
+            padding: 6px 8px;
+            font-weight: 700;
+            font-size: 9px;
+        }
+
+        .interdiction-desc {
+            flex: 1;
+            padding: 6px 8px;
+            font-size: 8.5px;
+            color: #475569;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center;
+            font-size: 7px;
+            color: var(--gray);
+            padding: 6px 0;
+            border-top: 1px solid var(--border);
+            margin-top: 12px;
+        }
+
+        /* ===== COMPACT HELPER ===== */
+        .compact p { font-size: 9px; margin-bottom: 4px; }
+        .compact li { font-size: 8.5px; }
+    </style>
+</head>
+<body>
+
+<!-- ══════════════════ COVER ══════════════════ -->
+<div class="cover">
+    <div class="cover-badge">Master Architecture Document</div>
+    <div class="cover-shield">🛡️</div>
+    <h1>Hustler<span>Shield</span></h1>
+    <div class="cover-sub">System Architecture</div>
+
+    <div class="cover-layers">
+        <div class="cover-layer-item"><div class="cover-layer-num" style="background:#0077B6;">L0</div><div class="cover-layer-name" style="background:linear-gradient(90deg,#005F73,#0077B6);">Account Lifecycle Intelligence</div></div>
+        <div class="cover-layer-item"><div class="cover-layer-num" style="background:#004A5C;">L1</div><div class="cover-layer-name" style="background:linear-gradient(90deg,#003D4D,#004A5C);">C++ Multi-Source Ingestion Gateway</div></div>
+        <div class="cover-layer-item"><div class="cover-layer-num" style="background:#1F2937;">L2</div><div class="cover-layer-name" style="background:linear-gradient(90deg,#111827,#1F2937);">Apache Kafka + Stream Processing + Feature Store</div></div>
+        <div class="cover-layer-item"><div class="cover-layer-num" style="background:#047857;">L3</div><div class="cover-layer-name" style="background:linear-gradient(90deg,#065F46,#047857);">Hybrid ML Detection Engine (4 Models)</div></div>
+        <div class="cover-layer-item"><div class="cover-layer-num" style="background:#3730A3;">L4</div><div class="cover-layer-name" style="background:linear-gradient(90deg,#2D27A0,#3730A3);">Neo4j Real-Time Graph Engine</div></div>
+        <div class="cover-layer-item"><div class="cover-layer-num" style="background:#0A9396;">L5</div><div class="cover-layer-name" style="background:linear-gradient(90deg,#007A7A,#0A9396);">Customer Trust Ledger ★</div></div>
+        <div class="cover-layer-item"><div class="cover-layer-num" style="background:#7C2D12;">L6</div><div class="cover-layer-name" style="background:linear-gradient(90deg,#6B2410,#7C2D12);">Vulnerable Customer Protection ★</div></div>
+        <div class="cover-layer-item"><div class="cover-layer-num" style="background:#5B21B6;">L7</div><div class="cover-layer-name" style="background:linear-gradient(90deg,#4A1A9A,#5B21B6);">Progressive Interdiction Router</div></div>
+        <div class="cover-layer-item"><div class="cover-layer-num" style="background:#B91C1C;">L8</div><div class="cover-layer-name" style="background:linear-gradient(90deg,#991B1B,#B91C1C);">Human-in-the-Loop Investigator Dashboard</div></div>
+        <div class="cover-layer-item"><div class="cover-layer-num" style="background:#92400E;">L9</div><div class="cover-layer-name" style="background:linear-gradient(90deg,#78350F,#92400E);">Regulatory Output Engine (Deterministic)</div></div>
+        <div class="cover-layer-item"><div class="cover-layer-num" style="background:#374151;">L10</div><div class="cover-layer-name" style="background:linear-gradient(90deg,#1F2937,#374151);">Immutable Audit + Monitoring + Insider Threat</div></div>
+    </div>
+
+    <div class="cover-meta">
+        <div class="cover-meta-item"><div class="label">Team</div><div class="value">Team Codengers</div></div>
+        <div class="cover-meta-item"><div class="label">Problem Statement</div><div class="value">PS-2: Mule Account Detection</div></div>
+        <div class="cover-meta-item"><div class="label">Layers</div><div class="value">11 (L0–L10)</div></div>
+        <div class="cover-meta-item"><div class="label">Contact</div><div class="value">mjeevan665@gmail.com</div></div>
+    </div>
+</div>
+
+<!-- ══════════════════ LAYER 0 ══════════════════ -->
+<div class="page-break"></div>
+<div class="page-header">
+    <span class="brand">🛡️ HustlerShield — Master Architecture</span>
+    <span class="layer-tag" style="background:#0077B6;">Layer 0</span>
+</div>
+
+<div class="layer-banner" style="background:linear-gradient(90deg,#005F73,#0077B6);">
+    <h2>Layer 0 — Account Lifecycle Intelligence</h2>
+    <span class="layer-num">L0</span>
+</div>
+
+<p style="margin-bottom:8px;">At account <strong>OPENING</strong> — before Transaction 1 is ever processed. This is the foundation nobody else builds: establishing a behavioral baseline at onboarding so every future transaction is measured as a <strong>deviation from normal</strong>.</p>
+
+<div class="two-col">
+    <div class="feature-block no-break">
+        <div class="feature-block-header" style="background:var(--blue);">Identity Verification</div>
+        <div class="feature-block-body">
+            <ul>
+                <li><strong>Aadhaar eKYC</strong> — UIDAI API real-time identity confirmation</li>
+                <li><strong>PAN Verification</strong> — Income Tax API cross-reference</li>
+                <li><strong>Face Match</strong> — Liveness detection (not static photo)</li>
+                <li><strong>Introducer Risk Check</strong> — Who referred this account?</li>
+            </ul>
+        </div>
+    </div>
+    <div class="feature-block no-break">
+        <div class="feature-block-header" style="background:var(--teal);">Behavioral Biometrics at Onboarding</div>
+        <div class="feature-block-body">
+            <ul>
+                <li><strong>Typing speed</strong> — Too fast = bot/automation script</li>
+                <li><strong>Copy-paste detection</strong> — On all form fields</li>
+                <li><strong>Form fill time</strong> — Per-field timing analysis</li>
+                <li><strong>Device emulator / VPN detection</strong> — Environment fingerprinting</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="two-col" style="margin-top:6px;">
+    <div class="feature-block no-break">
+        <div class="feature-block-header" style="background:#5B21B6;">DPDP Act 2023 Compliance</div>
+        <div class="feature-block-body">
+            <ul>
+                <li><strong>Cryptographic Consent Token</strong> issued at signup — attached to every data event</li>
+                <li><strong>Purpose-limited collection</strong> — only fraud-relevant data retained</li>
+                <li><strong>Revocation handling</strong> — customer can withdraw consent, data purged per policy</li>
+            </ul>
+        </div>
+    </div>
+    <div class="feature-block no-break">
+        <div class="feature-block-header" style="background:#92400E;">Initial Risk Profiling</div>
+        <div class="feature-block-body">
+            <ul>
+                <li><strong>Risk Category:</strong> LOW / MEDIUM / HIGH assigned at onboarding</li>
+                <li><strong>Vulnerable Customer Flag</strong> — auto-set for age 70+</li>
+                <li><strong>Trusted Person</strong> — nominated at branch (RBI Apr 2026)</li>
+                <li><strong>Baseline Profile</strong> — established from onboarding behavior</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="info-box no-break" style="margin-top:8px;">
+    <div class="info-title">📌 Output: BASELINE PROFILE</div>
+    <p>Every future transaction is measured as a <strong>deviation from this baseline</strong>. This is what makes Model C (Behavioral Anomaly Engine) possible — without a baseline, there's nothing to deviate from.</p>
+</div>
+
+<!-- ══════════════════ LAYER 1 ══════════════════ -->
+<div class="layer-banner" style="background:linear-gradient(90deg,#003D4D,#004A5C); margin-top:14px;">
+    <h2>Layer 1 — Secure Multi-Source Ingestion Gateway</h2>
+    <span class="layer-num">L1</span>
+</div>
+
+<p style="margin-bottom:6px;"><strong>11 simultaneous live data streams</strong> ingested through a high-performance C++ pipelined gateway handling <strong>10,000+ TPS</strong>.</p>
+
+<div class="three-col">
+    <div class="stream-box no-break">
+        <div class="stream-box-header" style="background:var(--blue);">Transaction Data</div>
+        <div class="stream-box-body">
+            <div>├ UPI/NPCI <code>ISO 20022</code></div>
+            <div>├ IMPS / RTGS / NEFT / NACH</div>
+            <div>├ ATM/POS <code>ISO 8583</code></div>
+            <div>├ SWIFT International</div>
+            <div>├ CBS/Finacle Balance Events</div>
+            <div>└ Internet/Mobile Banking</div>
+        </div>
+    </div>
+    <div class="stream-box no-break">
+        <div class="stream-box-header" style="background:var(--red);">Bank Fraud Alerts</div>
+        <div class="stream-box-body">
+            <div>├ TMS Alerts (existing bank system)</div>
+            <div>├ FMS Alerts (fraud monitoring)</div>
+            <div>└ MuleHunter.AI scores (RBI)</div>
+        </div>
+    </div>
+    <div class="stream-box no-break">
+        <div class="stream-box-header" style="background:var(--green);">Government Signals</div>
+        <div class="stream-box-body">
+            <div>├ CERT-In cyber fraud tickets</div>
+            <div>├ I4C citizen complaints</div>
+            <div>├ NPCI UDRS disputes</div>
+            <div>└ FIU-IND watchlist</div>
+        </div>
+    </div>
+</div>
+
+<div class="feature-block no-break" style="margin-top:6px;">
+    <div class="feature-block-header" style="background:var(--navy);">C++ Pipelined Gateway Responsibilities</div>
+    <div class="feature-block-body compact">
+        <ul>
+            <li><strong>10,000+ TPS</strong> raw socket ingestion with zero-copy buffer management</li>
+            <li><strong>ISO 20022 parser</strong> (UPI/NPCI) + <strong>ISO 8583 parser</strong> (ATM/POS) — dual-format support</li>
+            <li><strong>PII tokenization AT BOUNDARY</strong> — no raw Aadhaar/PAN/phone past this point. DPDP-compliant.</li>
+            <li><strong>Schema validation + deduplication</strong> across all 11 feeds (prevents double-counting)</li>
+            <li><strong>DPDP consent token</strong> attached to every behavioral event before forwarding</li>
+            <li><strong>APK threat intelligence feed</strong> — malicious app fingerprints from PS-1 insight (bridges PS-1 + PS-2)</li>
+            <li><strong>Telecom metadata</strong> — SIM swap events, active call during transaction (for Model D: APP Fraud)</li>
+        </ul>
+    </div>
+</div>
+
+<!-- ══════════════════ LAYER 2 ══════════════════ -->
+<div class="page-break"></div>
+<div class="page-header">
+    <span class="brand">🛡️ HustlerShield — Master Architecture</span>
+    <span class="layer-tag" style="background:#1F2937;">Layer 2</span>
+</div>
+
+<div class="layer-banner" style="background:linear-gradient(90deg,#111827,#1F2937);">
+    <h2>Layer 2 — Apache Kafka + Stream Processing + Feature Store</h2>
+    <span class="layer-num">L2</span>
+</div>
+
+<h3>Kafka — 11 Partitioned Topics</h3>
+<div style="background:#F8FAFC; border:1px solid var(--border); border-radius:6px; padding:6px 10px; font-family:'JetBrains Mono',monospace; font-size:8px; margin-bottom:8px; color:#475569;">
+    tx-realtime │ cbs-ledger │ tms-alerts │ fms-alerts │ npci-udrs │ cert-in │ i4c-tickets │ swift │ sessions │ graph-updates │ model-feedback
+</div>
+
+<div class="feature-block no-break">
+    <div class="feature-block-header" style="background:var(--red);">Shadow Balance Matrix (Redis + Redlock) — Double-Spend Prevention</div>
+    <div class="feature-block-body compact">
+        <p><strong>Problem:</strong> CBS replication lag (200–800ms) creates a vulnerability — a criminal can initiate simultaneous transactions across UPI + IMPS + ATM before the CBS balance updates.</p>
+        <ul>
+            <li>Amount <strong>LOCKED instantly</strong> when transaction enters Kafka (before CBS confirms)</li>
+            <li><strong>Redlock:</strong> distributed atomic locking across UPI + IMPS + ATM simultaneously</li>
+            <li><strong>TTL rollback:</strong> auto-releases lock if CBS transaction fails within timeout</li>
+            <li>Effectively blocks <strong>multi-channel double-spend attacks</strong></li>
+        </ul>
+    </div>
+</div>
+
+<h3>Faust Stream Processor — Real-Time Feature Engineering</h3>
+<p>Computes all 18+ PS-2 aligned features in real-time from the raw transaction stream:</p>
+
+<div class="two-col">
+    <div class="feature-block no-break">
+        <div class="feature-block-header" style="background:#0077B6;">Transaction Velocity Features</div>
+        <div class="feature-block-body compact">
+            <ul>
+                <li><strong>F115:</strong> Txn count per 1min/5min/1hr/24hr windows</li>
+                <li><strong>F321:</strong> Credit vs debit ratio over rolling windows</li>
+                <li><strong>F527:</strong> Unique beneficiary count in 24hr</li>
+                <li><strong>F531:</strong> Transaction amount variance score</li>
+            </ul>
+        </div>
+    </div>
+    <div class="feature-block no-break">
+        <div class="feature-block-header" style="background:#0A9396;">Amount Pattern Features</div>
+        <div class="feature-block-body compact">
+            <ul>
+                <li><strong>F670:</strong> Round-amount ratio (mules use round numbers)</li>
+                <li><strong>F1692:</strong> Max single txn vs account average</li>
+                <li><strong>F2082:</strong> Sum of credits in rolling 7-day window</li>
+                <li><strong>F2122:</strong> Sum of debits in rolling 7-day window</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="two-col" style="margin-top:6px;">
+    <div class="feature-block no-break">
+        <div class="feature-block-header" style="background:#7C3AED;">Behavioral Pattern Features</div>
+        <div class="feature-block-body compact">
+            <ul>
+                <li><strong>F2582:</strong> Dormancy-to-activity ratio</li>
+                <li><strong>F2678:</strong> Channel switching frequency (UPI→ATM→IMPS)</li>
+                <li><strong>F2737:</strong> Time-of-day risk score (3AM transactions)</li>
+                <li><strong>F2956:</strong> Geographic anomaly score</li>
+            </ul>
+        </div>
+    </div>
+    <div class="feature-block no-break">
+        <div class="feature-block-header" style="background:#EA580C;">Network Features</div>
+        <div class="feature-block-body compact">
+            <ul>
+                <li><strong>F3043:</strong> Beneficiary diversity index</li>
+                <li><strong>F3836:</strong> Graph centrality score (from Neo4j)</li>
+                <li><strong>F3887–F3894:</strong> Connected flagged accounts, community risk, device sharing, inter-account speed</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="feature-block no-break" style="margin-top:6px;">
+    <div class="feature-block-header" style="background:var(--navy);">External Signal Features (PS-2 explicitly requires these)</div>
+    <div class="feature-block-body compact">
+        <div class="two-col">
+            <ul>
+                <li>TMS alert score (existing bank TMS output)</li>
+                <li>FMS alert score (fraud monitoring output)</li>
+                <li>MuleHunter.AI risk score (RBI feed)</li>
+                <li>CERT-In ticket match flag</li>
+            </ul>
+            <ul>
+                <li>I4C complaint overlap flag</li>
+                <li>UDRS dispute flag on transaction reference</li>
+                <li>FIU-IND watchlist hit flag</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="info-box no-break" style="margin-top:6px;">
+    <div class="info-title">Feature Store Tiers + Account State Machine</div>
+    <p><strong>HOT</strong> (Redis, 60s TTL) → <strong>WARM</strong> (Redis, 24hr TTL) → <strong>COLD</strong> (PostgreSQL, full history)</p>
+    <p><strong>Account State Machine:</strong> NORMAL → WATCH → SUSPICIOUS → FLAGGED → FROZEN → RECOVERING</p>
+</div>
+
+<!-- ══════════════════ LAYER 3 ══════════════════ -->
+<div class="page-break"></div>
+<div class="page-header">
+    <span class="brand">🛡️ HustlerShield — Master Architecture</span>
+    <span class="layer-tag" style="background:#047857;">Layer 3</span>
+</div>
+
+<div class="layer-banner" style="background:linear-gradient(90deg,#065F46,#047857);">
+    <h2>Layer 3 — Hybrid ML Detection Engine</h2>
+    <span class="layer-num">L3</span>
+</div>
+
+<p>Four specialized models running <strong>simultaneously</strong>, each targeting a different fraud dimension. Combined via weighted ensemble with graceful degradation.</p>
+
+<div class="model-card no-break">
+    <div class="model-card-header">
+        <span class="model-card-title">Model A: LightGBM / XGBoost — Historical Mule Pattern Engine</span>
+        <span class="model-weight">40% Weight</span>
+    </div>
+    <div class="two-col">
+        <div>
+            <p><strong>Training:</strong> DataSet.csv (F3924 = target variable)</p>
+            <p><strong>Features:</strong> All 18 PS-2 specified + 50+ engineered</p>
+            <p><strong>Target:</strong> F1 > 0.93, PR-AUC > 0.91</p>
+            <p><strong>Explainability:</strong> SHAP TreeExplainer per prediction</p>
+        </div>
+        <div>
+            <h4 style="margin-top:0;">Imbalance Handling (112.5:1)</h4>
+            <ul>
+                <li>SMOTE on training set only (never test/validation)</li>
+                <li>Focal Loss (better than SMOTE alone for extreme imbalance)</li>
+                <li><code>class_weight='balanced'</code> in LightGBM</li>
+                <li>PR-AUC as primary metric (not accuracy)</li>
+            </ul>
+            <p><strong>Validation:</strong> Walk-forward temporal splits + Optuna HPO</p>
+        </div>
+    </div>
+</div>
+
+<div class="model-card no-break">
+    <div class="model-card-header">
+        <span class="model-card-title">Model B: River ML — Zero-Day & Concept Drift Engine</span>
+        <span class="model-weight">25% Weight</span>
+    </div>
+    <div class="two-col">
+        <div>
+            <h4 style="margin-top:0;">ADWIN (Adaptive Windowing)</h4>
+            <ul>
+                <li>Monitors feature distributions in live stream</li>
+                <li>Detects when fraud tactics shift → triggers LightGBM retrain</li>
+                <li>Alert: "Fraud pattern changed — retraining queued"</li>
+            </ul>
+        </div>
+        <div>
+            <h4 style="margin-top:0;">Adaptive Random Forest</h4>
+            <ul>
+                <li>NOT HalfSpaceTrees (degrades at scale)</li>
+                <li>Updates with every live transaction</li>
+                <li>Catches zero-day mule tactics not in DataSet.csv</li>
+                <li><strong>Feedback Gate:</strong> ONLY confirmed legitimate txns update model (prevents adversarial poisoning)</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="two-col">
+    <div class="model-card no-break">
+        <div class="model-card-header">
+            <span class="model-card-title">Model C: Behavioral Anomaly</span>
+            <span class="model-weight">20% Weight</span>
+        </div>
+        <p><strong>Baseline:</strong> Per-account 90-day behavior (device, OS, browser, time, amount, session, geography)</p>
+        <h4>Detects:</h4>
+        <ul>
+            <li><strong>Account Takeover</strong> — new device + new location + large transfer</li>
+            <li><strong>SIM Swap</strong> — OTP to new number + behavioral change</li>
+            <li><strong>RAT Attack</strong> — session behavior changed mid-session</li>
+            <li><strong>Dormant Reactivation</strong> — sudden activity after 180+ days</li>
+        </ul>
+    </div>
+    <div class="model-card no-break">
+        <div class="model-card-header">
+            <span class="model-card-title">Model D: APP Fraud & Senior ★</span>
+            <span class="model-weight">15% Weight</span>
+        </div>
+        <p><strong>Problem:</strong> Authorised Push Payment fraud is <strong>invisible to Models A-C</strong> — the transaction looks legitimate.</p>
+        <h4>Signals:</h4>
+        <ul>
+            <li>Session duration anomaly (victim on call for hours)</li>
+            <li>Copy-paste on beneficiary field, round amounts, keyword detection</li>
+            <li>Beneficiary account age < 30 days, multiple retries</li>
+            <li>Telecom: active inbound call during transaction</li>
+        </ul>
+        <p><strong>Boost:</strong> Senior 70+: ×1.5 | Previous victim: ×1.3</p>
+    </div>
+</div>
+
+<div class="formula-box no-break">
+    <div class="formula-title">Ensemble Risk Score Formula</div>
+    R = 0.40 × P_mule (LightGBM)
+      + 0.25 × P_zeroday (River ML)
+      + 0.20 × P_anomaly (Behavioral)
+      + 0.15 × P_app_fraud (APP Engine)
+      + external_signal_boost
+          MuleHunter.AI hit: +0.10 | UDRS flag: +0.08 | CERT-In: +0.06
+          I4C complaint: +0.05 | FIU watchlist: +0.15 | TMS alert: +0.07
+
+    Graceful degradation: if any model goes down, weights auto-redistribute.
+    MLflow: every model version tracked, rollback in 60 seconds.
+    Evidently AI: continuous drift monitoring, F1 trending alerts.
+</div>
+
+<!-- ══════════════════ LAYER 4 ══════════════════ -->
+<div class="page-break"></div>
+<div class="page-header">
+    <span class="brand">🛡️ HustlerShield — Master Architecture</span>
+    <span class="layer-tag" style="background:#3730A3;">Layer 4</span>
+</div>
+
+<div class="layer-banner" style="background:linear-gradient(90deg,#2D27A0,#3730A3);">
+    <h2>Layer 4 — Neo4j Real-Time Graph Engine</h2>
+    <span class="layer-num">L4</span>
+</div>
+
+<p>Beyond ML classification, we build a <strong>real-time transaction graph</strong> to detect coordinated mule ring topologies that individual account analysis cannot uncover.</p>
+
+<div class="info-box no-break">
+    <div class="info-title">Graph Schema</div>
+    <p><strong>Nodes:</strong> <code>Account</code> | <code>Device</code> | <code>PhoneNumber</code> | <code>IPAddress</code> | <code>APK_Fingerprint</code></p>
+    <p><strong>Edges:</strong> <code>SENDS(amount, timestamp)</code> | <code>USES(device)</code> | <code>LINKED_TO</code> | <code>INSTALLED</code></p>
+</div>
+
+<h3>6 Mule Ring Detection Patterns</h3>
+<table>
+    <thead><tr><th style="width:22px;">#</th><th style="width:120px;">Pattern</th><th>Cypher Detection Logic</th><th style="width:120px;">Signal</th></tr></thead>
+    <tbody>
+        <tr><td><span class="ring-num">1</span></td><td><strong>Star Topology</strong><br><span style="font-size:7.5px;color:var(--gray);">Collector Mule</span></td><td><code>MATCH (c)&lt;-[:SENDS*1..2]-(n) WHERE in_degree(c) > 8 IN LAST 30 MIN</code></td><td>Many → One aggregation</td></tr>
+        <tr><td><span class="ring-num">2</span></td><td><strong>Chain Layering</strong><br><span style="font-size:7.5px;color:var(--gray);">Money Laundering</span></td><td><code>MATCH path=(a)-[:SENDS*4..7]->(b) WHERE total_duration < 300s</code></td><td>4-7 hop laundering chain</td></tr>
+        <tr><td><span class="ring-num">3</span></td><td><strong>Fan-Out Smurfing</strong><br><span style="font-size:7.5px;color:var(--gray);">Threshold Evasion</span></td><td>Out-degree spike + uniform small amounts below ₹50K in narrow window</td><td>Below-threshold splitting</td></tr>
+        <tr><td><span class="ring-num">4</span></td><td><strong>Device Sharing</strong><br><span style="font-size:7.5px;color:var(--gray);">Synthetic Identity</span></td><td><code>MATCH (d:Device)&lt;-[:USES]-(a:Account) WHERE count(a) > 5</code></td><td>Same device → 5+ accounts</td></tr>
+        <tr><td><span class="ring-num">5</span></td><td><strong>Phone Reuse</strong><br><span style="font-size:7.5px;color:var(--gray);">Cross-Account</span></td><td>Same mobile number → 3+ accounts across branches/banks</td><td>Phone-linked ring</td></tr>
+        <tr><td style="background:#EDE9FE;"><span class="ring-num">6</span></td><td style="background:#EDE9FE;"><strong>APK Cluster ★</strong><br><span style="font-size:7.5px;color:var(--purple);">Bridges PS-1 + PS-2</span></td><td style="background:#EDE9FE;"><code>MATCH (apk:APK)&lt;-[:INSTALLED]-(d:Device)&lt;-[:USES]-(a:Account) WHERE apk.malicious_score > 0.8</code></td><td style="background:#EDE9FE;">Malicious APK → all linked accounts elevated</td></tr>
+    </tbody>
+</table>
+
+<div class="innovation no-break">
+    <div class="inn-title">★ UDRS Real-Time Integration</div>
+    <p>When victim taps <strong>REPORT</strong> in GPay/PhonePe → signal hits Layer 1 → Neo4j <strong>instantly elevates all downstream connected accounts</strong> that received funds from this transaction → money intercepted <strong>while still in transit</strong>.</p>
+</div>
+
+<!-- ══════════════════ LAYER 5 ══════════════════ -->
+<div class="layer-banner" style="background:linear-gradient(90deg,#007A7A,#0A9396); margin-top:12px;">
+    <h2>Layer 5 — Customer Trust Ledger ★</h2>
+    <span class="layer-num">L5</span>
+</div>
+
+<p><strong>Problem:</strong> False positive loops — a cleared customer gets flagged again the next day, destroying CX and causing alert fatigue.</p>
+
+<div class="trust-grid">
+    <div class="trust-card no-break">
+        <h4 style="color:var(--green);">Trust Score Increases</h4>
+        <ul>
+            <li>Clean week: <strong>+0.02</strong></li>
+            <li>V-KYC cleared: <strong>+0.15</strong></li>
+            <li>False positive confirmed: <strong>+0.10</strong></li>
+            <li>5-year customer tenure: <strong>+0.20</strong></li>
+            <li>Trusted person approval: <strong>+0.05</strong></li>
+        </ul>
+    </div>
+    <div class="trust-card no-break">
+        <h4 style="color:var(--red);">Trust Score Decreases</h4>
+        <ul>
+            <li>New device + location: <strong>−0.05</strong></li>
+            <li>Graph ring connection: <strong>−0.30</strong></li>
+            <li>Confirmed fraud: <strong>→ 0.0</strong> (full reset)</li>
+            <li>Watchlist hit: <strong>−0.20</strong></li>
+        </ul>
+    </div>
+</div>
+
+<table>
+    <thead><tr><th>Trust Score Range</th><th>V-KYC Triggers At</th><th>Behavior</th></tr></thead>
+    <tbody>
+        <tr><td><span class="tag tag-red">0.0 – 0.3</span></td><td>Risk > <strong>0.65</strong></td><td>New/untrusted accounts — low threshold for challenge</td></tr>
+        <tr><td><span class="tag tag-amber">0.3 – 0.5</span></td><td>Risk > <strong>0.75</strong></td><td>Building trust — moderate threshold</td></tr>
+        <tr><td><span class="tag tag-blue">0.5 – 0.7</span></td><td>Risk > <strong>0.82</strong></td><td>Established customer — higher threshold</td></tr>
+        <tr><td><span class="tag tag-purple">0.7 – 0.85</span></td><td>Risk > <strong>0.88</strong></td><td>Highly trusted — only strong signals trigger</td></tr>
+        <tr><td><span class="tag tag-green">0.85 – 1.0</span></td><td><strong>No auto V-KYC</strong></td><td>Premium trust — silent monitoring only</td></tr>
+    </tbody>
+</table>
+
+<div class="two-col" style="margin-top:6px;">
+    <div class="info-box no-break" style="margin:0;">
+        <div class="info-title">Cleared Pattern Store</div>
+        <p>FP confirmed → extract pattern → store with <strong>90-day expiry</strong>. Next similar alert: check ClearedPattern first. Match > 85% → Silent Watch (not V-KYC).</p>
+    </div>
+    <div class="warning-box no-break" style="margin:0;">
+        <div class="warn-title">30-Day Alert Fatigue Rules</div>
+        <p>Same customer, same pattern: max 1 challenge per 30 days. 3+ FP in 90 days: ML team notified. 5+ officer dismissals: auto-escalate. VIP/Salary/Senior: threshold +0.10.</p>
+    </div>
+</div>
+
+<!-- ══════════════════ LAYER 6 ══════════════════ -->
+<div class="page-break"></div>
+<div class="page-header">
+    <span class="brand">🛡️ HustlerShield — Master Architecture</span>
+    <span class="layer-tag" style="background:#7C2D12;">Layer 6</span>
+</div>
+
+<div class="layer-banner" style="background:linear-gradient(90deg,#6B2410,#7C2D12);">
+    <h2>Layer 6 — Vulnerable Customer Protection Engine ★</h2>
+    <span class="layer-num">L6</span>
+</div>
+
+<p><strong>RBI April 2026 Discussion Paper compliant</strong> — we implement what RBI is about to mandate, before it becomes mandatory.</p>
+
+<div class="feature-block no-break">
+    <div class="feature-block-header" style="background:var(--red);">Vulnerable Customer Registry</div>
+    <div class="feature-block-body compact">
+        <ul>
+            <li><strong>Age 70+:</strong> auto-flagged from CBS date of birth</li>
+            <li><strong>Persons with disabilities:</strong> KYC flag</li>
+            <li><strong>Previous fraud victim:</strong> auto-flagged after any confirmed fraud</li>
+            <li><strong>Self-nominated:</strong> customer can request protection at branch only (not online — prevents scammer disabling)</li>
+        </ul>
+    </div>
+</div>
+
+<div class="two-col">
+    <div class="feature-block no-break">
+        <div class="feature-block-header" style="background:#5B21B6;">Trusted Person Framework (RBI Mandated)</div>
+        <div class="feature-block-body compact">
+            <ul>
+                <li>Nominated at <strong>branch only</strong> (not online — prevents scammer from disabling)</li>
+                <li>Transaction > ₹50,000 by 70+ account:<br>
+                    → SMS + push to Trusted Person: "Approve/Reject within 30min"<br>
+                    → Transaction held in Shadow Balance<br>
+                    → No response → auto-hold → branch notification</li>
+                <li>REJECT → blocked + customer called by branch officer</li>
+            </ul>
+        </div>
+    </div>
+    <div class="feature-block no-break">
+        <div class="feature-block-header" style="background:#92400E;">Tiered Cooling Window</div>
+        <div class="feature-block-body compact">
+            <table style="margin:0;">
+                <thead><tr><th>Customer</th><th>Condition</th><th>Window</th></tr></thead>
+                <tbody>
+                    <tr><td>General</td><td>New beneficiary, > ₹10K</td><td><strong>1 hour</strong></td></tr>
+                    <tr><td>Senior</td><td>Any beneficiary, > ₹5K</td><td><strong>2 hours</strong></td></tr>
+                    <tr><td>Senior</td><td>New benef + > ₹50K</td><td><strong>4 hours</strong> + Trusted Person</td></tr>
+                </tbody>
+            </table>
+            <p style="margin-top:4px;">Cancel option via SMS throughout entire window.</p>
+        </div>
+    </div>
+</div>
+
+<div class="two-col" style="margin-top:6px;">
+    <div class="feature-block no-break">
+        <div class="feature-block-header" style="background:var(--navy);">Kill Switch (RBI Proposed)</div>
+        <div class="feature-block-body compact">
+            <ul>
+                <li><strong>In-app:</strong> One-tap FREEZE ALL TRANSACTIONS</li>
+                <li><strong>USSD:</strong> <code>*99*911#</code> (feature phone compatible — critical for elderly)</li>
+                <li><strong>Branch officer:</strong> 60-second activation</li>
+                <li>Auto-cancels all pending cooling window transactions</li>
+            </ul>
+        </div>
+    </div>
+    <div class="feature-block no-break">
+        <div class="feature-block-header" style="background:var(--green);">APP Fraud Post-Detection Recovery</div>
+        <div class="feature-block-body compact">
+            <ul>
+                <li>NPCI immediate hold request to recipient bank</li>
+                <li>Auto-STR filed with FIU-IND</li>
+                <li>I4C complaint auto-generated</li>
+                <li>Neo4j: all connected accounts → HIGH RISK</li>
+                <li>Dedicated senior fraud officer assigned (not bot, not IVR)</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="innovation no-break" style="margin-top:6px;">
+    <div class="inn-title">★ Contextual In-App Fraud Awareness</div>
+    <p>When senior + large amount + new beneficiary detected: <strong>"⚠️ BOI will NEVER ask you to transfer money to a safe account. If someone is pressuring you right now, tap HELP."</strong></p>
+    <p>HELP → <strong>direct connection to branch officer</strong> (not IVR, not chatbot).</p>
+</div>
+
+<!-- ══════════════════ LAYER 7 ══════════════════ -->
+<div class="layer-banner" style="background:linear-gradient(90deg,#4A1A9A,#5B21B6); margin-top:12px;">
+    <h2>Layer 7 — Progressive Interdiction Router</h2>
+    <span class="layer-num">L7</span>
+</div>
+
+<p>Every response is <strong>proportional to risk AND customer trust score</strong>. No binary freeze decisions.</p>
+
+<table>
+    <thead><tr><th style="width:85px;">Risk Score</th><th style="width:110px;">Action</th><th>Customer Impact</th></tr></thead>
+    <tbody>
+        <tr><td><span class="tag tag-green">< 0.40</span></td><td><strong>AUTO-CLEAR</strong></td><td>Transaction passes. Logged silently. Zero disruption.</td></tr>
+        <tr><td><span class="tag tag-blue">0.40 – 0.65</span></td><td><strong>WATCH MODE</strong></td><td>Transaction passes. Enhanced monitoring. Next suspicious event auto-escalates.</td></tr>
+        <tr><td><span class="tag tag-amber">0.65 – 0.80</span></td><td><strong>SOFT THROTTLE</strong></td><td>Held 10-15 seconds. Tier 2 investigator queue. Customer not notified unless escalated.</td></tr>
+        <tr><td><span class="tag tag-purple">0.80 – 0.90</span></td><td><strong>V-KYC STEP-UP ★</strong></td><td>30-sec Video KYC. Real customer passes instantly. Deepfake protection: liveness v2.0 (random gesture + voiceprint + micro-expression + reflection analysis).</td></tr>
+        <tr><td><span class="tag tag-red">> 0.90</span></td><td><strong>PARTIAL LIEN</strong></td><td>Funds reserved — NOT frozen. Tier 1 senior investigator. Dual auth required for full freeze. Customer + Trusted Person notified. Appeal window opened.</td></tr>
+    </tbody>
+</table>
+
+<div class="warning-box no-break">
+    <div class="warn-title">Senior Citizen Override</div>
+    <p>Any senior account + APP fraud signal > 0.5: Cooling window activated <strong>regardless of risk score</strong>. Trusted Person notified <strong>regardless of risk score</strong>. In-app fraud awareness message shown.</p>
+</div>
+
+<!-- ══════════════════ LAYER 8 ══════════════════ -->
+<div class="page-break"></div>
+<div class="page-header">
+    <span class="brand">🛡️ HustlerShield — Master Architecture</span>
+    <span class="layer-tag" style="background:#B91C1C;">Layer 8</span>
+</div>
+
+<div class="layer-banner" style="background:linear-gradient(90deg,#991B1B,#B91C1C);">
+    <h2>Layer 8 — Human-in-the-Loop Investigator Dashboard</h2>
+    <span class="layer-num">L8</span>
+</div>
+
+<p><strong>React + TypeScript + D3.js</strong> with SSE real-time streaming (60ms throttle). Every investigator decision is logged to the immutable audit trail.</p>
+
+<div class="dash-mock no-break">
+    <div class="dash-mock-header">🛡️ HustlerShield Investigator — Case #TXN_20260701_001</div>
+    <div class="dash-mock-body">
+        <div class="dash-panel">
+            <div class="dash-panel-title">Account Summary</div>
+            <div style="font-size:8px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>Trust Score:</span><strong style="color:var(--blue);">0.72</strong></div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>Age:</span><strong style="color:var(--red);">74 (SENIOR) ⚠️</strong></div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>Customer Since:</span><strong>23 years</strong></div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:2px;"><span>FP History:</span><strong>1 (60 days ago)</strong></div>
+                <div style="display:flex;justify-content:space-between;"><span>Trusted Person:</span><strong style="color:var(--green);">✓ Registered</strong></div>
+            </div>
+        </div>
+        <div class="dash-panel">
+            <div class="dash-panel-title">Risk Breakdown per Model</div>
+            <div class="risk-bar"><span class="risk-bar-label">LightGBM</span><span class="risk-bar-value">0.87</span><div class="risk-bar-track"><div class="risk-bar-fill" style="width:87%;background:linear-gradient(90deg,#F59E0B,#DC2626);"></div></div></div>
+            <div class="risk-bar"><span class="risk-bar-label">River ML</span><span class="risk-bar-value">0.71</span><div class="risk-bar-track"><div class="risk-bar-fill" style="width:71%;background:linear-gradient(90deg,#F59E0B,#EA580C);"></div></div></div>
+            <div class="risk-bar"><span class="risk-bar-label">Behavioral</span><span class="risk-bar-value">0.45</span><div class="risk-bar-track"><div class="risk-bar-fill" style="width:45%;background:linear-gradient(90deg,#059669,#0A9396);"></div></div></div>
+            <div class="risk-bar"><span class="risk-bar-label">APP Fraud</span><span class="risk-bar-value" style="color:var(--red);">0.91</span><div class="risk-bar-track"><div class="risk-bar-fill" style="width:91%;background:linear-gradient(90deg,#DC2626,#991B1B);"></div></div></div>
+            <div class="risk-bar"><span class="risk-bar-label">External</span><span class="risk-bar-value">0.82</span><div class="risk-bar-track"><div class="risk-bar-fill" style="width:82%;background:linear-gradient(90deg,#7C3AED,#5B21B6);"></div></div></div>
+        </div>
+        <div class="dash-panel" style="grid-column:1/-1;">
+            <div class="dash-panel-title">SHAP Waterfall — Why Was This Flagged?</div>
+            <div style="font-size:7px;color:var(--gray);margin-bottom:3px;">Base value: 0.23</div>
+            <div class="shap-bar"><span class="shap-feature">F3836 graph_centrality</span><span class="shap-value" style="color:var(--red);">+0.31</span><div class="shap-track"><div class="shap-fill" style="width:100%;background:#DC2626;"></div></div></div>
+            <div class="shap-bar"><span class="shap-feature">APP_session_duration</span><span class="shap-value" style="color:var(--red);">+0.18</span><div class="shap-track"><div class="shap-fill" style="width:58%;background:#EA580C;"></div></div></div>
+            <div class="shap-bar"><span class="shap-feature">F2582 dormancy_ratio</span><span class="shap-value" style="color:var(--red);">+0.12</span><div class="shap-track"><div class="shap-fill" style="width:39%;background:#F59E0B;"></div></div></div>
+            <div class="shap-bar"><span class="shap-feature">new_beneficiary_age</span><span class="shap-value" style="color:var(--red);">+0.09</span><div class="shap-track"><div class="shap-fill" style="width:29%;background:#F59E0B;"></div></div></div>
+            <div class="shap-bar"><span class="shap-feature">TMS_alert_score</span><span class="shap-value" style="color:var(--red);">+0.07</span><div class="shap-track"><div class="shap-fill" style="width:23%;background:#FBBF24;"></div></div></div>
+            <div style="font-size:7px;font-weight:700;color:var(--navy);margin-top:3px;">Final prediction: 0.88</div>
+        </div>
+        <div class="senior-alert">
+            ⚠️ <strong>SENIOR CITIZEN ALERT:</strong> Customer aged 74. APP Fraud score 0.91. Trusted Person has NOT been notified yet. Recommend calling customer directly before any account action.
+        </div>
+        <div class="action-btns">
+            <div class="action-btn" style="background:var(--red);">Confirm Fraud</div>
+            <div class="action-btn" style="background:var(--orange);">Escalate</div>
+            <div class="action-btn" style="background:var(--green);">False Positive</div>
+            <div class="action-btn" style="background:var(--blue);">Watch</div>
+            <div class="action-btn" style="background:var(--purple);">Call Customer</div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════ LAYERS 9 & 10 ══════════════════ -->
+
+<div class="layer-banner" style="background:linear-gradient(90deg,#78350F,#92400E); margin-top:12px;">
+    <h2>Layer 9 — Regulatory Output Engine</h2>
+    <span class="layer-num">L9</span>
+</div>
+
+<p>When investigator confirms fraud, the following are <strong>auto-generated deterministically</strong> (no LLM, no hallucination risk):</p>
+
+<div class="feature-block no-break">
+    <div class="feature-block-header" style="background:var(--navy);">Automated Regulatory Actions</div>
+    <div class="feature-block-body compact">
+        <div class="two-col">
+            <ul>
+                <li><strong>FIU-IND STR</strong> — RBI XML template. Every field = verified DB record. Zero free-text.</li>
+                <li><strong>CERT-In report</strong> — 6-hour deadline, auto-generated</li>
+                <li><strong>CIBIL fraud flag</strong> raised automatically</li>
+                <li><strong>NPCI blacklist</strong> — accounts removed from payment network</li>
+            </ul>
+            <ul>
+                <li><strong>Account freeze</strong> → CBS API call (dual auth > ₹10L)</li>
+                <li><strong>Customer notification</strong> — SMS + mail in regional language</li>
+                <li><strong>Senior accounts:</strong> Branch officer personal call within 1 hour</li>
+                <li><strong>Recovery protocol</strong> activated if APP fraud confirmed</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="warning-box no-break">
+    <div class="warn-title">Design Decision: No LLM in Regulatory Output</div>
+    <p>STR filings use <strong>deterministic XML templates</strong> — every field is a verified database record, zero free-text, zero hallucination risk. Using an external LLM API would violate RBI data sovereignty and introduce hallucination liability.</p>
+</div>
+
+<div class="layer-banner" style="background:linear-gradient(90deg,#1F2937,#374151); margin-top:12px;">
+    <h2>Layer 10 — Immutable Audit + Monitoring + Insider Threat</h2>
+    <span class="layer-num">L10</span>
+</div>
+
+<div class="two-col">
+    <div class="feature-block no-break">
+        <div class="feature-block-header" style="background:var(--navy);">PostgreSQL Append-Only Audit Log</div>
+        <div class="feature-block-body compact">
+            <ul>
+                <li>Every ML prediction (with full feature snapshot)</li>
+                <li>Every investigator action</li>
+                <li>Every freeze/unfreeze decision</li>
+                <li>Every STR filing + receipt</li>
+                <li>Every trust score change</li>
+                <li>Every cooling window event</li>
+                <li>Every Kill Switch activation</li>
+            </ul>
+        </div>
+    </div>
+    <div class="feature-block no-break">
+        <div class="feature-block-header" style="background:#B91C1C;">Insider Threat Detection (PNB-Prevention)</div>
+        <div class="feature-block-body compact">
+            <ul>
+                <li>Employee account creation rate vs their own average</li>
+                <li>After-hours CBS access (SWIFT commands especially)</li>
+                <li>Correlation: employee actions → subsequent fraud flags</li>
+                <li>Bulk data queries (credential theft pattern)</li>
+                <li>Same employee + multiple approved loans + high NPA rate</li>
+                <li>SWIFT LoU/guarantee issuance without CBS collateral match</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="two-col" style="margin-top:6px;">
+    <div class="info-box no-break" style="margin:0;">
+        <div class="info-title">Evidently AI (On-Premise)</div>
+        <p>Feature drift monitoring | Score distribution tracking | False positive rate trending | F1 vs ground truth per week</p>
+    </div>
+    <div class="info-box no-break" style="margin:0;">
+        <div class="info-title">Prometheus + Grafana</div>
+        <p>Kafka consumer lag | Neo4j latency | Redis memory | API response times | Cooling window queue depth</p>
+    </div>
+</div>
+
+<div class="feature-block no-break" style="margin-top:6px;">
+    <div class="feature-block-header" style="background:#92400E;">RBI Inspection Package (Auto-Generated Quarterly)</div>
+    <div class="feature-block-body compact">
+        <p>False positive rate | Detection rate | Investigation SLA | STR compliance rate | Model explainability summary | Trust Score distributions | Insider threat report | System uptime SLA</p>
+    </div>
+</div>
+
+<div class="footer">
+    HustlerShield Master Architecture — Team Codengers | PSB Cybersecurity, Fraud & AI Hackathon 2026 | PS-2: Mule Account Detection<br>
+    Contact: mjeevan665@gmail.com | All rights reserved.
+</div>
+
+</body>
+</html>

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HustlerShield — AI-First Task Board v2 | Team Codengers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0A1628;
+            --blue: #0077B6;
+            --teal: #0A9396;
+            --dark-blue: #005F73;
+            --accent: #DAA520;
+            --red: #DC2626;
+            --green: #059669;
+            --purple: #7C3AED;
+            --orange: #EA580C;
+            --light: #F8FAFC;
+            --gray: #64748B;
+            --border: #E2E8F0;
+            --track-a: #3B82F6;
+            --track-b: #059669;
+            --track-c: #A855F7;
+            --track-d: #EA580C;
+        }
+
+        @page { size: A4; margin: 12mm 14mm; }
+        @media print {
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .page-break { page-break-before: always; }
+            .no-break { page-break-inside: avoid; }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            font-size: 9.5px;
+            line-height: 1.45;
+            color: #1E293B;
+            background: #fff;
+            max-width: 210mm;
+            margin: 0 auto;
+        }
+
+        /* ===== COVER ===== */
+        .cover {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, var(--navy) 0%, #0D2137 30%, #061224 60%, var(--dark-blue) 100%);
+            color: white;
+            padding: 40px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        .cover::before { content:''; position:absolute; top:-40%; right:-25%; width:550px; height:550px; background:radial-gradient(circle,rgba(0,119,182,0.12) 0%,transparent 70%); border-radius:50%; }
+        .cover::after { content:''; position:absolute; bottom:-25%; left:-15%; width:450px; height:450px; background:radial-gradient(circle,rgba(10,147,150,0.08) 0%,transparent 70%); border-radius:50%; }
+
+        .cover-badge { background:rgba(218,165,32,0.15); border:1px solid var(--accent); color:var(--accent); padding:5px 18px; border-radius:16px; font-size:9px; font-weight:600; letter-spacing:2.5px; text-transform:uppercase; margin-bottom:24px; position:relative; z-index:1; }
+        .cover h1 { font-size:40px; font-weight:900; letter-spacing:-1.5px; margin-bottom:4px; position:relative; z-index:1; }
+        .cover h1 span { color: var(--accent); }
+        .cover .cover-sub { font-size:16px; font-weight:300; color:#94A3B8; letter-spacing:2px; text-transform:uppercase; margin-bottom:6px; position:relative; z-index:1; }
+        .cover .cover-version { font-size:11px; color:#64748B; margin-bottom:30px; position:relative; z-index:1; }
+
+        .principle-cards { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; position:relative; z-index:1; margin-bottom:28px; max-width:560px; }
+        .principle-card { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:10px 14px; text-align:center; flex:1; min-width:110px; backdrop-filter:blur(4px); }
+        .principle-card .p-icon { font-size:20px; margin-bottom:4px; }
+        .principle-card .p-title { font-size:9px; font-weight:700; color:white; }
+        .principle-card .p-desc { font-size:7.5px; color:#94A3B8; margin-top:2px; }
+
+        .track-strip { display:flex; gap:6px; position:relative; z-index:1; margin-bottom:24px; }
+        .track-pill { padding:8px 14px; border-radius:8px; color:white; text-align:center; flex:1; }
+        .track-pill .t-letter { font-size:18px; font-weight:900; opacity:0.4; }
+        .track-pill .t-name { font-size:8px; font-weight:700; margin-top:2px; }
+        .track-pill .t-sub { font-size:7px; opacity:0.7; }
+
+        .cover-meta { display:flex; gap:24px; position:relative; z-index:1; }
+        .cover-meta-item { text-align:center; }
+        .cover-meta-item .label { font-size:7.5px; text-transform:uppercase; letter-spacing:1.5px; color:#64748B; margin-bottom:2px; }
+        .cover-meta-item .value { font-size:11px; font-weight:600; color:#E2E8F0; }
+
+        /* ===== PAGE HEADER ===== */
+        .page-header { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:2px solid var(--navy); margin-bottom:12px; }
+        .page-header .brand { font-weight:800; font-size:11px; color:var(--navy); }
+        .page-header .tag { font-size:8px; font-weight:700; text-transform:uppercase; letter-spacing:1px; padding:3px 10px; border-radius:4px; color:white; }
+
+        /* ===== TRACK SECTIONS ===== */
+        .track-header { border-radius:8px; padding:12px 16px; margin-bottom:10px; color:white; display:flex; justify-content:space-between; align-items:center; }
+        .track-header h2 { font-size:15px; font-weight:800; border:none; margin:0; padding:0; color:white; display:inline; }
+        .track-header .track-letter { font-size:28px; font-weight:900; opacity:0.25; }
+        .track-header .anyone-badge { font-size:7.5px; background:rgba(255,255,255,0.2); padding:3px 8px; border-radius:10px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+
+        .track-goal { background:#F0F9FF; border-left:4px solid var(--blue); border-radius:0 6px 6px 0; padding:8px 12px; margin-bottom:10px; }
+        .track-goal strong { color:var(--dark-blue); font-size:9.5px; }
+        .track-goal p { font-size:9px; color:#0369A1; margin:0; }
+
+        /* ===== TABLES ===== */
+        table { width:100%; border-collapse:collapse; margin:8px 0; font-size:9px; }
+        thead th { background:var(--navy); color:white; padding:5px 8px; text-align:left; font-weight:600; font-size:8px; text-transform:uppercase; letter-spacing:0.5px; }
+        tbody td { padding:5px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
+        tbody tr:nth-child(even) { background:#F8FAFC; }
+
+        /* ===== AI PROMPT BOX ===== */
+        .ai-prompt { border:1.5px solid var(--border); border-radius:8px; overflow:hidden; margin:8px 0; }
+        .ai-prompt-header { padding:5px 10px; font-weight:700; font-size:8.5px; display:flex; align-items:center; gap:6px; color:white; }
+        .ai-prompt-header .prompt-num { background:rgba(255,255,255,0.2); padding:1px 6px; border-radius:4px; font-size:7.5px; }
+        .ai-prompt-body { padding:8px 10px; font-family:'JetBrains Mono',monospace; font-size:7.5px; line-height:1.5; color:#334155; background:#F8FAFC; white-space:pre-wrap; word-break:break-word; }
+
+        /* ===== CHECKLIST ===== */
+        .checklist { margin:8px 0; padding:8px 12px; background:#F8FAFC; border-radius:6px; border:1px solid var(--border); }
+        .checklist-title { font-weight:700; font-size:9px; color:var(--navy); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px; }
+        .checklist-item { display:flex; align-items:center; gap:6px; font-size:8.5px; margin-bottom:2px; }
+        .check-box { width:10px; height:10px; border:1.5px solid var(--gray); border-radius:2px; flex-shrink:0; }
+
+        /* ===== OPEN SOURCE TABLE ===== */
+        .oss-table td:first-child { font-weight:600; white-space:nowrap; }
+        .oss-table code { font-family:'JetBrains Mono',monospace; font-size:7.5px; background:#DBEAFE; padding:1px 4px; border-radius:3px; color:#1E40AF; }
+
+        /* ===== TIMELINE ===== */
+        .sprint-banner { border-radius:8px; padding:10px 14px; margin:10px 0 8px 0; color:white; display:flex; justify-content:space-between; align-items:center; }
+        .sprint-banner h3 { font-size:13px; font-weight:800; color:white; margin:0; }
+        .sprint-banner .sprint-dates { font-size:10px; opacity:0.8; }
+
+        .sprint-grid { display:grid; grid-template-columns:60px 1fr 1fr; gap:0; margin:0 0 8px 0; border:1.5px solid var(--border); border-radius:8px; overflow:hidden; }
+        .sprint-day { background:var(--navy); color:var(--accent); padding:6px 8px; font-weight:800; font-size:9px; display:flex; align-items:center; justify-content:center; border-bottom:1px solid rgba(255,255,255,0.1); }
+        .sprint-cell { padding:6px 8px; border-bottom:1px solid var(--border); font-size:8.5px; }
+        .sprint-cell strong { color:var(--navy); }
+        .sprint-cell:last-child { border-left:1px solid var(--border); }
+
+        /* ===== INFO / WARNING BOXES ===== */
+        .info-box { background:#F0F9FF; border-left:4px solid var(--blue); border-radius:0 6px 6px 0; padding:8px 12px; margin:8px 0; }
+        .info-box .info-title { font-weight:700; font-size:9px; color:var(--dark-blue); margin-bottom:2px; }
+        .info-box p { font-size:8.5px; color:#0369A1; margin:0; }
+
+        .warn-box { background:#FEF2F2; border-left:4px solid var(--red); border-radius:0 6px 6px 0; padding:8px 12px; margin:8px 0; }
+        .warn-box .warn-title { font-weight:700; font-size:9px; color:var(--red); margin-bottom:2px; }
+        .warn-box p { font-size:8.5px; color:#7F1D1D; margin:0; }
+
+        .innovation { background:linear-gradient(135deg,#EDE9FE,#DBEAFE); border-left:4px solid #7C3AED; border-radius:0 8px 8px 0; padding:8px 12px; margin:8px 0; }
+        .innovation .inn-title { font-weight:700; font-size:9px; color:#5B21B6; margin-bottom:2px; }
+        .innovation p { font-size:8.5px; color:#4C1D95; margin:0 0 2px 0; }
+
+        h2 { font-size:14px; font-weight:800; color:var(--navy); margin:12px 0 6px 0; padding-bottom:3px; border-bottom:2.5px solid var(--blue); display:inline-block; }
+        h3 { font-size:11px; font-weight:700; color:var(--dark-blue); margin:8px 0 4px 0; }
+        code { font-family:'JetBrains Mono',monospace; font-size:7.5px; background:#F1F5F9; padding:1px 4px; border-radius:3px; }
+        .two-col { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+        .footer { text-align:center; font-size:7px; color:var(--gray); padding:8px 0; border-top:1px solid var(--border); margin-top:14px; }
+
+        .vs-table { margin:10px 0; }
+        .vs-table td:first-child { color:var(--red); }
+        .vs-table td:last-child { color:var(--green); font-weight:600; }
+
+        .docker-box { background:var(--navy); color:white; border-radius:8px; padding:12px 16px; margin:8px 0; font-family:'JetBrains Mono',monospace; font-size:8.5px; line-height:1.6; }
+        .docker-box .docker-title { font-family:'Inter',sans-serif; font-size:9px; font-weight:700; color:var(--accent); margin-bottom:6px; text-transform:uppercase; letter-spacing:1px; }
+
+        .question-list { margin:8px 0; }
+        .question-item { display:flex; gap:8px; padding:6px 0; border-bottom:1px solid var(--border); }
+        .question-num { background:var(--navy); color:var(--accent); width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:800; flex-shrink:0; }
+        .question-text { font-size:9px; }
+        .question-text strong { color:var(--navy); }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════ COVER ═══════════ -->
+<div class="cover">
+    <div class="cover-badge">Revised Task Board — v2 (AI-First)</div>
+    <h1>🛡️ Hustler<span>Shield</span></h1>
+    <div class="cover-sub">Team Task Division</div>
+    <div class="cover-version">v2 — No Roles. AI Writes Code. Open-Source First.</div>
+
+    <div class="principle-cards">
+        <div class="principle-card">
+            <div class="p-icon">🤖</div>
+            <div class="p-title">AI Writes Code</div>
+            <div class="p-desc">100% AI-generated. Copy-paste prompts included.</div>
+        </div>
+        <div class="principle-card">
+            <div class="p-icon">🔓</div>
+            <div class="p-title">Open-Source First</div>
+            <div class="p-desc">Fork → Customize. Don't build from scratch.</div>
+        </div>
+        <div class="principle-card">
+            <div class="p-icon">🔄</div>
+            <div class="p-title">No Fixed Roles</div>
+            <div class="p-desc">Anyone picks any track. Pick by interest.</div>
+        </div>
+        <div class="principle-card">
+            <div class="p-icon">🎓</div>
+            <div class="p-title">1st Year CSE</div>
+            <div class="p-desc">AI bridges the skill gap. Focus on learning.</div>
+        </div>
+    </div>
+
+    <div class="track-strip">
+        <div class="track-pill" style="background:var(--track-a);">
+            <div class="t-letter">A</div>
+            <div class="t-name">ML Model + SHAP</div>
+            <div class="t-sub">LightGBM · Optuna · SHAP</div>
+        </div>
+        <div class="track-pill" style="background:var(--track-b);">
+            <div class="t-letter">B</div>
+            <div class="t-name">Backend API + Rules</div>
+            <div class="t-sub">FastAPI · PostgreSQL · Redis</div>
+        </div>
+        <div class="track-pill" style="background:var(--track-c);">
+            <div class="t-letter">C</div>
+            <div class="t-name">Dashboard UI</div>
+            <div class="t-sub">React · Tremor · D3.js</div>
+        </div>
+        <div class="track-pill" style="background:var(--track-d);">
+            <div class="t-letter">D</div>
+            <div class="t-name">Graph + Simulator</div>
+            <div class="t-sub">Neo4j · Faker · Cypher</div>
+        </div>
+    </div>
+
+    <div class="cover-meta">
+        <div class="cover-meta-item"><div class="label">Team</div><div class="value">Team Codengers</div></div>
+        <div class="cover-meta-item"><div class="label">Members</div><div class="value">4 (1st Year CSE)</div></div>
+        <div class="cover-meta-item"><div class="label">Timeline</div><div class="value">12 Days (3 Sprints)</div></div>
+        <div class="cover-meta-item"><div class="label">Strategy</div><div class="value">AI + Open-Source</div></div>
+    </div>
+</div>
+
+<!-- ═══════════ PAGE 2: PRINCIPLES + TRACK A ═══════════ -->
+<div class="page-break"></div>
+<div class="page-header">
+    <span class="brand">🛡️ HustlerShield — AI-First Task Board v2</span>
+    <span class="tag" style="background:var(--navy);">Principles</span>
+</div>
+
+<h2>What Changed from v1</h2>
+<table class="vs-table">
+    <thead><tr><th>v1 (Old ❌)</th><th>v2 (New ✅)</th></tr></thead>
+    <tbody>
+        <tr><td>Fixed roles: "ML Lead", "Backend Lead"</td><td><strong>No roles</strong> — anyone picks any track</td></tr>
+        <tr><td>Assumes deep expertise per person</td><td><strong>1st year CSE</strong> — AI writes the code</td></tr>
+        <tr><td>Build everything from scratch</td><td><strong>Fork open-source</strong> → customize with AI</td></tr>
+        <tr><td>Complex SOA with strict contracts</td><td><strong>Simple monorepo</strong> — 4 folders, 1 repo</td></tr>
+        <tr><td>47-day waterfall with blocking dependencies</td><td><strong>12 days, 3 sprints</strong> — build → connect → demo</td></tr>
+    </tbody>
+</table>
+
+<div class="innovation no-break">
+    <div class="inn-title">🤖 The AI-First Workflow (Everyone Follows This for Every Task)</div>
+    <p><strong>Step 1:</strong> Find an open-source repo/template that does 70% of what you need</p>
+    <p><strong>Step 2:</strong> Fork it / copy the relevant code into our project</p>
+    <p><strong>Step 3:</strong> Use AI (Claude / Cursor / Copilot) to customize it for HustlerShield</p>
+    <p><strong>Step 4:</strong> Test it works locally → push to shared Git repo</p>
+</div>
+
+<!-- TRACK A -->
+<div class="track-header" style="background:linear-gradient(90deg,#2563EB,var(--track-a));">
+    <div>
+        <h2 style="color:white;border:none;margin:0;padding:0;">Track A — ML Model + SHAP Explainability</h2>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+        <span class="anyone-badge">👤 Any team member</span>
+        <span class="track-letter">A</span>
+    </div>
+</div>
+
+<div class="track-goal">
+    <strong>🎯 Build:</strong>
+    <p>A trained LightGBM model that predicts mule probability from DataSet.csv features, with SHAP explanations. Served as a FastAPI endpoint.</p>
+</div>
+
+<h3>Open-Source Starting Points</h3>
+<table class="oss-table">
+    <thead><tr><th>Component</th><th>Open-Source</th><th>What to Do</th></tr></thead>
+    <tbody>
+        <tr><td>Model Training</td><td>Kaggle "LightGBM fraud detection" notebooks</td><td>Copy a top-rated notebook → adapt for DataSet.csv</td></tr>
+        <tr><td>Imbalance</td><td><code>pip install imbalanced-learn</code></td><td>SMOTE — 3 lines of code</td></tr>
+        <tr><td>Explainability</td><td><code>pip install shap</code></td><td><code>shap.TreeExplainer(model)</code> — 5 lines</td></tr>
+        <tr><td>Tuning</td><td><code>pip install optuna</code></td><td>AI generates the Optuna study</td></tr>
+        <tr><td>API Server</td><td><code>pip install fastapi uvicorn</code></td><td>AI wraps model in FastAPI endpoint</td></tr>
+    </tbody>
+</table>
+
+<h3>AI Prompts (Copy-Paste These Into Claude/Cursor)</h3>
+<div class="two-col">
+    <div class="ai-prompt no-break">
+        <div class="ai-prompt-header" style="background:var(--track-a);"><span class="prompt-num">Prompt 1</span> Data Cleaning</div>
+        <div class="ai-prompt-body">I have DataSet.csv with 9082 rows, 3924 features.
+Target = F3924 (0=legit, 1=mule, 80 mules).
+Drop "Unnamed: 0" and F3912 (leaky).
+Handle NAs (median + NaN flags).
+Encode categoricals (F3887, F3889,
+F3891, F3894) with LabelEncoder.
+Save as cleaned_dataset.csv.</div>
+    </div>
+    <div class="ai-prompt no-break">
+        <div class="ai-prompt-header" style="background:var(--track-a);"><span class="prompt-num">Prompt 2</span> Train Model</div>
+        <div class="ai-prompt-body">Use cleaned_dataset.csv, target F3924.
+Stratified 80/20 split.
+SMOTE on train set only.
+LightGBM + class_weight='balanced'.
+Optuna tuning (30 trials).
+Evaluate PR-AUC, F1, confusion matrix.
+Save model as model.pkl.
+Generate SHAP summary plot.</div>
+    </div>
+</div>
+
+<div class="ai-prompt no-break">
+    <div class="ai-prompt-header" style="background:var(--track-a);"><span class="prompt-num">Prompt 3</span> Model API Server</div>
+    <div class="ai-prompt-body">Write a FastAPI app that loads model.pkl, has POST /predict (accepts features → returns score + is_mule + top 5 SHAP values), GET /health. Pydantic validation. Include Dockerfile. Port 8001.</div>
+</div>
+
+<div class="checklist no-break">
+    <div class="checklist-title">✅ Deliverables Checklist</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>notebooks/01_eda.ipynb</code> — EDA notebook</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>notebooks/02_train.ipynb</code> — Training notebook</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>ml-service/main.py</code> — FastAPI model server</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>ml-service/model.pkl</code> — Trained model</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>ml-service/Dockerfile</code></div>
+    <div class="checklist-item"><div class="check-box"></div> Metrics report (PR-AUC, F1, confusion matrix)</div>
+</div>
+
+<!-- ═══════════ PAGE 3: TRACK B ═══════════ -->
+<div class="page-break"></div>
+<div class="page-header">
+    <span class="brand">🛡️ HustlerShield — AI-First Task Board v2</span>
+    <span class="tag" style="background:var(--track-b);">Track B</span>
+</div>
+
+<div class="track-header" style="background:linear-gradient(90deg,#047857,var(--track-b));">
+    <div><h2 style="color:white;border:none;margin:0;padding:0;">Track B — Backend API + Database + Rules Engine</h2></div>
+    <div style="display:flex;align-items:center;gap:8px;">
+        <span class="anyone-badge">👤 Any team member</span>
+        <span class="track-letter">B</span>
+    </div>
+</div>
+
+<div class="track-goal">
+    <strong>🎯 Build:</strong>
+    <p>FastAPI backend with PostgreSQL that receives ML scores, applies 5-tier interdiction rules, manages trust scores, and serves data to the dashboard.</p>
+</div>
+
+<h3>Open-Source Starting Points</h3>
+<table class="oss-table">
+    <thead><tr><th>Component</th><th>Open-Source</th><th>What to Do</th></tr></thead>
+    <tbody>
+        <tr><td>API Template</td><td><code>tiangolo/full-stack-fastapi-template</code> on GitHub</td><td>Fork → strip to what you need</td></tr>
+        <tr><td>Database</td><td>SQLAlchemy + Alembic (comes with template)</td><td>AI generates table schemas</td></tr>
+        <tr><td>Cache</td><td><code>pip install redis</code></td><td>AI writes Shadow Balance lock code</td></tr>
+        <tr><td>SSE Streaming</td><td><code>pip install sse-starlette</code></td><td>Real-time alerts to dashboard</td></tr>
+    </tbody>
+</table>
+
+<h3>AI Prompts</h3>
+<div class="ai-prompt no-break">
+    <div class="ai-prompt-header" style="background:var(--track-b);"><span class="prompt-num">Prompt 1</span> Database Schema</div>
+    <div class="ai-prompt-body">Write SQLAlchemy models: Account (id, type, age, trust_score 0-1, is_vulnerable, trusted_person_id), Transaction (txn_id, account_id, beneficiary_id, amount, channel, risk_score, action_taken), TrustLedger (account_id, event_type, score_change, new_score, reason), Alert (alert_id, txn_id, risk_score, status OPEN/CONFIRMED/FALSE_POSITIVE, notes). Include Alembic migration.</div>
+</div>
+
+<div class="ai-prompt no-break">
+    <div class="ai-prompt-header" style="background:var(--track-b);"><span class="prompt-num">Prompt 2</span> Interdiction Router</div>
+    <div class="ai-prompt-body">Write a function: takes risk_score (0-1) + trust_score (0-1) → returns action tier.
+Base thresholds: <0.40 AUTO_CLEAR, 0.40-0.65 WATCH, 0.65-0.80 SOFT_THROTTLE, 0.80-0.90 VKYC, >0.90 PARTIAL_LIEN.
+Trust adjusts: 0.3-0.5 shift +0.05, 0.5-0.7 shift +0.10, 0.7-0.85 shift +0.15, 0.85+ only LIEN at >0.95.
+Senior override: age>=70 AND app_fraud>0.5 → always cooling window. As FastAPI POST /evaluate_risk.</div>
+</div>
+
+<div class="ai-prompt no-break">
+    <div class="ai-prompt-header" style="background:var(--track-b);"><span class="prompt-num">Prompt 3</span> Complete API</div>
+    <div class="ai-prompt-body">FastAPI app with: POST /evaluate_risk, GET /alerts (paginated, filterable), GET /alerts/{id}, POST /alerts/{id}/action, GET /trust/{account_id}, POST /trust/{account_id}/update, GET /dashboard/stats, GET /health. SQLAlchemy + PostgreSQL. CORS middleware. docker-compose.yml with API + PostgreSQL + Redis. Port 8002.</div>
+</div>
+
+<div class="checklist no-break">
+    <div class="checklist-title">✅ Deliverables Checklist</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>backend/main.py</code> — FastAPI application</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>backend/models.py</code> — SQLAlchemy models</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>backend/services/interdiction.py</code> — 5-tier router</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>backend/services/trust_ledger.py</code> — Trust score logic</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>backend/Dockerfile</code> + <code>docker-compose.yml</code></div>
+    <div class="checklist-item"><div class="check-box"></div> API tested via Swagger UI (auto-generated by FastAPI)</div>
+</div>
+
+<!-- ═══════════ PAGE 4: TRACK C ═══════════ -->
+<div class="page-break"></div>
+<div class="page-header">
+    <span class="brand">🛡️ HustlerShield — AI-First Task Board v2</span>
+    <span class="tag" style="background:var(--track-c);">Track C</span>
+</div>
+
+<div class="track-header" style="background:linear-gradient(90deg,#7C3AED,var(--track-c));">
+    <div><h2 style="color:white;border:none;margin:0;padding:0;">Track C — Frontend Investigator Dashboard</h2></div>
+    <div style="display:flex;align-items:center;gap:8px;">
+        <span class="anyone-badge">👤 Any team member</span>
+        <span class="track-letter">C</span>
+    </div>
+</div>
+
+<div class="track-goal">
+    <strong>🎯 Build:</strong>
+    <p>A React dashboard where investigators see alerts, risk breakdowns, SHAP charts, graph visualization, and take actions.</p>
+</div>
+
+<h3>Open-Source Starting Points</h3>
+<table class="oss-table">
+    <thead><tr><th>Component</th><th>Open-Source</th><th>What to Do</th></tr></thead>
+    <tbody>
+        <tr><td>Dashboard UI</td><td><code>npm install @tremor/react</code> (Tremor — beautiful charts)</td><td>Pre-built cards, tables, charts</td></tr>
+        <tr><td>Alternative</td><td><code>shadcn/ui</code> — copy-paste components</td><td>If you prefer more control</td></tr>
+        <tr><td>Charts</td><td>Tremor has built-in, or <code>recharts</code></td><td>AI customizes chart configs</td></tr>
+        <tr><td>Graph Viz</td><td><code>npm install react-force-graph-2d</code></td><td>Plug in Neo4j data → instant graph</td></tr>
+    </tbody>
+</table>
+
+<h3>AI Prompts</h3>
+<div class="ai-prompt no-break">
+    <div class="ai-prompt-header" style="background:var(--track-c);"><span class="prompt-num">Prompt 1</span> Project Setup</div>
+    <div class="ai-prompt-body">Create React + TypeScript + Vite with Tremor UI. Dark theme sidebar: Dashboard, Alerts, Graph View. Inter font. Colors: #0A1628 primary, #DAA520 accent. Give setup commands + App.tsx.</div>
+</div>
+
+<div class="two-col">
+    <div class="ai-prompt no-break">
+        <div class="ai-prompt-header" style="background:var(--track-c);"><span class="prompt-num">Prompt 2</span> Alert List Page</div>
+        <div class="ai-prompt-body">Tremor table fetching GET /alerts.
+Columns: Alert ID, Account, Amount,
+Risk Score (color badge: green/blue/
+amber/purple/red), Status, Time.
+Click row → navigate to /alerts/:id.
+Filters: status dropdown, risk slider.</div>
+    </div>
+    <div class="ai-prompt no-break">
+        <div class="ai-prompt-header" style="background:var(--track-c);"><span class="prompt-num">Prompt 3</span> Case Detail Page</div>
+        <div class="ai-prompt-body">Account Summary card (trust score,
+age with ⚠️ if 70+, tenure, FP count).
+5 ProgressBars for each model score.
+SHAP waterfall (recharts BarChart).
+Senior alert banner. Action buttons:
+Confirm/Escalate/FP/Watch/Call.</div>
+    </div>
+</div>
+
+<div class="ai-prompt no-break">
+    <div class="ai-prompt-header" style="background:var(--track-c);"><span class="prompt-num">Prompt 4</span> Graph Visualization</div>
+    <div class="ai-prompt-body">react-force-graph-2d component. Fetch GET /graph/{account_id}. Nodes colored by type: Account=blue, Device=orange, Phone=green. Edges labeled with amounts. Flagged node pulses. Dark background #0A1628 with glowing edges. Zoom/pan controls.</div>
+</div>
+
+<div class="checklist no-break">
+    <div class="checklist-title">✅ Deliverables Checklist</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>dashboard/</code> — React + Vite project running</div>
+    <div class="checklist-item"><div class="check-box"></div> Alert List page with risk-colored badges</div>
+    <div class="checklist-item"><div class="check-box"></div> Case Detail page with SHAP chart + risk bars</div>
+    <div class="checklist-item"><div class="check-box"></div> Graph visualization (even with mock data initially)</div>
+    <div class="checklist-item"><div class="check-box"></div> Action buttons that POST to backend</div>
+    <div class="checklist-item"><div class="check-box"></div> Dark premium theme · <code>dashboard/Dockerfile</code></div>
+</div>
+
+<!-- ═══════════ PAGE 5: TRACK D + TIMELINE ═══════════ -->
+<div class="page-break"></div>
+<div class="page-header">
+    <span class="brand">🛡️ HustlerShield — AI-First Task Board v2</span>
+    <span class="tag" style="background:var(--track-d);">Track D</span>
+</div>
+
+<div class="track-header" style="background:linear-gradient(90deg,#C2410C,var(--track-d));">
+    <div><h2 style="color:white;border:none;margin:0;padding:0;">Track D — Graph Detection + Data Simulator</h2></div>
+    <div style="display:flex;align-items:center;gap:8px;">
+        <span class="anyone-badge">👤 Any team member</span>
+        <span class="track-letter">D</span>
+    </div>
+</div>
+
+<div class="track-goal">
+    <strong>🎯 Build:</strong>
+    <p>Neo4j graph database with 6 mule ring detection queries + a transaction simulator that generates test data for ALL tracks.</p>
+</div>
+
+<h3>Open-Source Starting Points</h3>
+<table class="oss-table">
+    <thead><tr><th>Component</th><th>Open-Source</th><th>What to Do</th></tr></thead>
+    <tbody>
+        <tr><td>Neo4j</td><td><code>docker run neo4j</code> — instant graph DB</td><td>Free browser at localhost:7474</td></tr>
+        <tr><td>Python Driver</td><td><code>pip install neo4j</code></td><td>AI writes Cypher queries</td></tr>
+        <tr><td>Data Generator</td><td><code>pip install faker</code></td><td>Realistic Indian names, cities, amounts</td></tr>
+    </tbody>
+</table>
+
+<h3>AI Prompts</h3>
+<div class="ai-prompt no-break">
+    <div class="ai-prompt-header" style="background:var(--track-d);"><span class="prompt-num">Prompt 1</span> Transaction Simulator</div>
+    <div class="ai-prompt-body">Python script using Faker: 500 accounts (Indian names, ages, SAVINGS/CURRENT, cities), 10,000 transactions (₹100–₹5L, UPI/IMPS/RTGS/ATM, last 30 days). Inject 5 mule patterns: (a) Star: 8→1 collector in 30min (b) Chain: A→B→C→D→E in 5min (c) Fan-out: 1→10 accounts at ₹49K each (d) Dormant: 0 txns for 180 days then 50 in 1 day (e) Device sharing: 5 accounts, 1 device_id. Save as CSV + JSON.</div>
+</div>
+
+<div class="two-col">
+    <div class="ai-prompt no-break">
+        <div class="ai-prompt-header" style="background:var(--track-d);"><span class="prompt-num">Prompt 2</span> Neo4j Graph Setup</div>
+        <div class="ai-prompt-body">Python + neo4j driver: connect to
+bolt://localhost:7687. Load accounts
+as nodes, transactions as SENDS edges.
+Create Device nodes + USES edges.
+Run 6 Cypher detection queries (star,
+chain, fan-out, device, phone, dormant).
+Return results as JSON.</div>
+    </div>
+    <div class="ai-prompt no-break">
+        <div class="ai-prompt-header" style="background:var(--track-d);"><span class="prompt-num">Prompt 3</span> Graph API</div>
+        <div class="ai-prompt-body">FastAPI: GET /graph/{account_id}
+returns 2-hop subgraph as nodes+edges
+JSON for react-force-graph.
+GET /rings — all detected mule rings.
+POST /graph/scan — triggers all 6
+detection queries. Port 8003.
+Include Dockerfile.</div>
+    </div>
+</div>
+
+<div class="checklist no-break">
+    <div class="checklist-title">✅ Deliverables Checklist</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>simulator/generate_data.py</code> — Data generator</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>simulator/accounts.csv</code> + <code>transactions.csv</code></div>
+    <div class="checklist-item"><div class="check-box"></div> <code>graph-service/main.py</code> — FastAPI + Neo4j</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>graph-service/queries.py</code> — 6 Cypher queries</div>
+    <div class="checklist-item"><div class="check-box"></div> <code>graph-service/Dockerfile</code></div>
+    <div class="checklist-item"><div class="check-box"></div> At least 3 ring patterns detectable in generated data</div>
+</div>
+
+<!-- ═══════════ TIMELINE ═══════════ -->
+<h2 style="margin-top:14px;">3-Sprint Timeline</h2>
+
+<div class="sprint-banner" style="background:linear-gradient(90deg,var(--blue),var(--teal));">
+    <h3>Sprint 1: Build Everything in Parallel</h3>
+    <span class="sprint-dates">Day 1–5</span>
+</div>
+<div class="sprint-grid" style="grid-template-columns:50px 1fr;">
+    <div class="sprint-day">Day 1</div><div class="sprint-cell"><strong>ALL:</strong> Git repo + Docker Desktop + VS Code/Cursor ready. Person on Track D generates test data first → shares with team. Everyone starts their track.</div>
+    <div class="sprint-day">Day 2-4</div><div class="sprint-cell"><strong>Each person:</strong> Works on their track using AI prompts. Build independently — no dependencies on each other.</div>
+    <div class="sprint-day">Day 5</div><div class="sprint-cell"><strong>ALL:</strong> Integration Day — every service running in Docker, basic connectivity tested between services.</div>
+</div>
+
+<div class="sprint-banner" style="background:linear-gradient(90deg,var(--purple),#9333EA);">
+    <h3>Sprint 2: Connect & Polish</h3>
+    <span class="sprint-dates">Day 6–9</span>
+</div>
+<div class="sprint-grid" style="grid-template-columns:50px 1fr;">
+    <div class="sprint-day">Day 6</div><div class="sprint-cell"><strong>Connect:</strong> Backend ↔ ML Service ↔ Graph Service ↔ Dashboard. Fix all API mismatches together.</div>
+    <div class="sprint-day">Day 7</div><div class="sprint-cell"><strong>End-to-end test:</strong> Simulator generates txn → ML scores it → Backend routes it → Dashboard shows alert → Investigator acts.</div>
+    <div class="sprint-day">Day 8</div><div class="sprint-cell"><strong>Polish:</strong> Fix bugs, improve UI animations, add loading states, error handling.</div>
+    <div class="sprint-day">Day 9</div><div class="sprint-cell"><strong>Demo script:</strong> Write the 5 demo scenarios, test each one works end-to-end.</div>
+</div>
+
+<div class="sprint-banner" style="background:linear-gradient(90deg,var(--red),#B91C1C);">
+    <h3>Sprint 3: Demo Prep & Ship</h3>
+    <span class="sprint-dates">Day 10–12</span>
+</div>
+<div class="sprint-grid" style="grid-template-columns:50px 1fr;">
+    <div class="sprint-day">Day 10</div><div class="sprint-cell"><strong>Demo rehearsal #1</strong> — record all issues. Fix critical bugs.</div>
+    <div class="sprint-day">Day 11</div><div class="sprint-cell"><strong>Final polish</strong> — README, Docker Compose cleanup, last bug fixes.</div>
+    <div class="sprint-day">Day 12</div><div class="sprint-cell"><strong>Demo rehearsal #2 + Final submission.</strong> 📦 Ship it!</div>
+</div>
+
+<!-- ═══════════ DOCKER + QUESTIONS ═══════════ -->
+<div class="docker-box no-break">
+    <div class="docker-title">Shared Docker Compose — Everyone Uses This</div>
+services:
+  ml-service:      # Track A — port 8001
+  backend:         # Track B — port 8002
+  graph-service:   # Track D — port 8003
+  dashboard:       # Track C — port 3000
+  postgres:        # Shared — port 5432
+  redis:           # Shared — port 6379
+  neo4j:           # Shared — port 7474 (browser) + 7687 (bolt)
+</div>
+
+<h2>Open Questions — Discuss Before Starting</h2>
+<div class="question-list">
+    <div class="question-item"><div class="question-num">1</div><div class="question-text"><strong>Who picks which track?</strong> Discuss interest — don't assign by skill. With AI, anyone can do any track.</div></div>
+    <div class="question-item"><div class="question-num">2</div><div class="question-text"><strong>Git strategy?</strong> Recommend: all work on <code>main</code> branch, 4 separate folders. Branches add overhead for hackathons.</div></div>
+    <div class="question-item"><div class="question-num">3</div><div class="question-text"><strong>Which AI tool?</strong> Standardize on one (Cursor + Claude, or VS Code + Copilot). Share prompts that work.</div></div>
+    <div class="question-item"><div class="question-num">4</div><div class="question-text"><strong>Demo format?</strong> How long is the presentation? This decides how many scenarios to rehearse.</div></div>
+    <div class="question-item"><div class="question-num">5</div><div class="question-text"><strong>Hosting?</strong> Local Docker Compose, or deploy to Railway/Render (free tier)?</div></div>
+</div>
+
+<div class="footer">
+    HustlerShield Task Board v2 (AI-First) — Team Codengers | PSB Hackathon 2026 | PS-2: Mule Account Detection<br>
+    No fixed roles. AI writes code. Open-source first. Anyone can do any track.
+</div>
+
+</body>
+</html>
